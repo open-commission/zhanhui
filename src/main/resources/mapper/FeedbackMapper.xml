@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.binhai.zhanhui.mapper.FeedbackMapper">
+
+    <resultMap id="feedbackResultMap" type="com.binhai.zhanhui.entity.Feedback">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="reply" column="reply"/>
+        <result property="repliedAt" column="replied_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="feedbackResultMap">
+        SELECT * FROM feedbacks WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="feedbackResultMap">
+        SELECT * FROM feedbacks ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="feedbackResultMap">
+        SELECT * FROM feedbacks
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO feedbacks (user_id, type, content, status)
+        VALUES (#{userId}, #{type}, #{content}, 'PENDING')
+    </insert>
+
+    <update id="update">
+        UPDATE feedbacks
+        <set>
+            <if test="type != null">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="reply != null">reply = #{reply},</if>
+            <if test="repliedAt != null">replied_at = #{repliedAt},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM feedbacks WHERE id = #{id}
+    </delete>
+
+    <update id="reply">
+        UPDATE feedbacks 
+        SET reply = #{reply}, 
+            status = 'REPLIED',
+            replied_at = CURRENT_TIMESTAMP 
+        WHERE id = #{id}
+    </update>
+</mapper>

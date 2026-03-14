@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.binhai.zhanhui.mapper.ExhibitionMapper">
+
+    <resultMap id="exhibitionResultMap" type="com.binhai.zhanhui.entity.Exhibition">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="theme" column="theme"/>
+        <result property="description" column="description"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="location" column="location"/>
+        <result property="address" column="address"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="scale" column="scale"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="exhibitionResultMap">
+        SELECT * FROM exhibitions WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="exhibitionResultMap">
+        SELECT * FROM exhibitions ORDER BY start_date DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="exhibitionResultMap">
+        SELECT * FROM exhibitions
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="theme != null and theme != ''">
+                AND theme = #{theme}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY start_date DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO exhibitions (name, theme, description, start_date, end_date, location, address, latitude, longitude, scale, status)
+        VALUES (#{name}, #{theme}, #{description}, #{startDate}, #{endDate}, #{location}, #{address}, #{latitude}, #{longitude}, #{scale}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE exhibitions
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="theme != null">theme = #{theme},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="scale != null">scale = #{scale},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM exhibitions WHERE id = #{id}
+    </delete>
+</mapper>

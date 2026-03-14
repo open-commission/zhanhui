@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.binhai.zhanhui.mapper.ReviewMapper">
+
+    <resultMap id="reviewResultMap" type="com.binhai.zhanhui.entity.Review">
+        <id property="id" column="id"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="exhibitorId" column="exhibitor_id"/>
+        <result property="exhibitionId" column="exhibition_id"/>
+        <result property="rating" column="rating"/>
+        <result property="comment" column="comment"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="reviewResultMap">
+        SELECT * FROM reviews WHERE id = #{id}
+    </select>
+
+    <select id="selectByExhibitorId" resultMap="reviewResultMap">
+        SELECT * FROM reviews WHERE exhibitor_id = #{exhibitorId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByExhibitionId" resultMap="reviewResultMap">
+        SELECT * FROM reviews WHERE exhibition_id = #{exhibitionId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="reviewResultMap">
+        SELECT * FROM reviews
+        <where>
+            <if test="customerId != null">
+                AND customer_id = #{customerId}
+            </if>
+            <if test="exhibitorId != null">
+                AND exhibitor_id = #{exhibitorId}
+            </if>
+            <if test="exhibitionId != null">
+                AND exhibition_id = #{exhibitionId}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reviews (customer_id, exhibitor_id, exhibition_id, rating, comment)
+        VALUES (#{customerId}, #{exhibitorId}, #{exhibitionId}, #{rating}, #{comment})
+    </insert>
+
+    <update id="update">
+        UPDATE reviews
+        <set>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="comment != null">comment = #{comment},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM reviews WHERE id = #{id}
+    </delete>
+
+    <select id="selectAverageRating" resultType="java.lang.Double">
+        SELECT AVG(rating) FROM reviews WHERE exhibitor_id = #{exhibitorId}
+    </select>
+</mapper>

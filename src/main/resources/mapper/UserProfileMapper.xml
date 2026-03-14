@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.binhai.zhanhui.mapper.UserProfileMapper">
+
+    <resultMap id="profileResultMap" type="com.binhai.zhanhui.entity.UserProfile">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="realName" column="real_name"/>
+        <result property="companyName" column="company_name"/>
+        <result property="companyLogo" column="company_logo"/>
+        <result property="slogan" column="slogan"/>
+        <result property="description" column="description"/>
+        <result property="interests" column="interests"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="profileResultMap">
+        SELECT * FROM user_profile WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="profileResultMap">
+        SELECT * FROM user_profile WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_profile (user_id, real_name, company_name, company_logo, slogan, description, interests)
+        VALUES (#{userId}, #{realName}, #{companyName}, #{companyLogo}, #{slogan}, #{description}, #{interests})
+    </insert>
+
+    <update id="update">
+        UPDATE user_profile
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="companyLogo != null">company_logo = #{companyLogo},</if>
+            <if test="slogan != null">slogan = #{slogan},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="interests != null">interests = #{interests},</if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

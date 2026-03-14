@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.binhai.zhanhui.mapper.ProductMapper">
+
+    <resultMap id="productResultMap" type="com.binhai.zhanhui.entity.Product">
+        <id property="id" column="id"/>
+        <result property="exhibitorId" column="exhibitor_id"/>
+        <result property="exhibitionId" column="exhibition_id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="images" column="images"/>
+        <result property="category" column="category"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="productResultMap">
+        SELECT * FROM products WHERE id = #{id}
+    </select>
+
+    <select id="selectByExhibitorId" resultMap="productResultMap">
+        SELECT * FROM products WHERE exhibitor_id = #{exhibitorId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByExhibitionId" resultMap="productResultMap">
+        SELECT * FROM products WHERE exhibition_id = #{exhibitionId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="productResultMap">
+        SELECT * FROM products
+        <where>
+            <if test="exhibitorId != null">
+                AND exhibitor_id = #{exhibitorId}
+            </if>
+            <if test="exhibitionId != null">
+                AND exhibition_id = #{exhibitionId}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO products (exhibitor_id, exhibition_id, name, description, images, category, status)
+        VALUES (#{exhibitorId}, #{exhibitionId}, #{name}, #{description}, #{images}, #{category}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE products
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM products WHERE id = #{id}
+    </delete>
+</mapper>
